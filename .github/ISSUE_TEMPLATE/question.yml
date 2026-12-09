@@ -1,0 +1,24 @@
+name: Question
+description: Ask how to use pq-switch or how to switch a particular system.
+labels: ["question"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please check the FAQ and Troubleshooting pages in docs/customer first. **Never paste private keys.**
+  - type: textarea
+    id: question
+    attributes:
+      label: Your question
+      description: What are you trying to do, and what have you tried?
+    validations:
+      required: true
+  - type: textarea
+    id: check
+    attributes:
+      label: Output of `pqswitch check` (if relevant)
+      render: text
+  - type: input
+    id: plan
+    attributes:
+      label: Support plan and invoice number (if any)

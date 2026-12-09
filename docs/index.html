@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pq-switch</title>
+<meta name="claude:search" content="Product landing page for pq-switch, a command and C library that moves RSA keys and TLS servers to hybrid post-quantum cryptography on OpenSSL 3.5. Visitors read how the switch works, compare support plans and licences, and see how to pay. Styled like a survey map, with a magenta route running from RSA to post-quantum through numbered stations.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&family=Overpass+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a product site for engineers, confident and exact
+   IDEA a survey map: the migration is a route from RSA country to post-quantum ground
+   PICTURE contour map with a magenta route through scan, dry run, migrate, serve, with rollback as a dashed return path
+   COLOUR sea #bfe3ee, land #fbfbf2, contour brown #a8551b, ink #13242e, route magenta #d6127e; night #0d1c24
+   TYPE Overpass 800 + Overpass, Overpass Mono for commands
+   LAYOUT map full width under nav with the title in a legend panel; phone: title, map, buttons */
+:root{color-scheme:light dark;--bg:light-dark(#fbfbf2,#0d1c24);--sea:light-dark(#bfe3ee,#123545);--ink:light-dark(#13242e,#e6efe9);--soft:light-dark(#4a5a62,#a9bcc2);--brown:light-dark(#a8551b,#d58a52);--mag:light-dark(#d6127e,#ff4fa8);--panel:light-dark(#ffffff,#132a35);--line:light-dark(#d9d6c4,#24414e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Overpass,system-ui,sans-serif;overflow-x:clip}
+a{color:var(--mag)}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px;padding:12px max(5vw,16px)}
+.brand{font-weight:800;font-size:20px;color:var(--ink);text-decoration:none;margin-right:auto}
+.brand b{color:var(--mag)}
+nav a.l{color:var(--ink);text-decoration:none;font-weight:600}
+nav a.l:hover{color:var(--mag)}
+.hero{background:var(--sea);position:relative}
+.fig{position:relative;min-height:580px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{paint-order:stroke;stroke:var(--bg);stroke-width:4px;font-family:Overpass,sans-serif}
+.legend{position:absolute;left:max(5vw,16px);top:32px;width:min(430px,calc(100% - 32px));background:var(--panel);border:1px solid var(--line);padding:24px 26px;box-shadow:6px 6px 0 color-mix(in srgb,var(--brown) 35%,transparent)}
+h1{font-size:clamp(32px,4.4vw,50px);line-height:1.05;letter-spacing:-.02em;margin:0 0 12px;text-wrap:balance}
+h2{font-size:clamp(28px,3vw,38px);line-height:1.1;letter-spacing:-.02em;margin:0 0 16px;text-wrap:balance}
+h3{font-size:19px;margin:0 0 6px}
+.lede{margin:0 0 18px;color:var(--soft)}
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;font-weight:700;text-decoration:none;border:2px solid var(--ink);color:var(--ink)}
+.btn.p{background:var(--mag);border-color:var(--mag);color:#fff}
+.btn:focus-visible,button:focus-visible{outline:3px solid var(--mag);outline-offset:2px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:28px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--soft);font-weight:600}
+.map-tbl td:first-child{font-weight:700}
+.map-tbl td:last-child{white-space:nowrap}
+pre{overflow-x:auto;background:var(--ink);color:var(--bg);padding:18px 20px;margin:0;font:14px/1.7 "Overpass Mono",monospace}
+pre .c{color:color-mix(in srgb,var(--bg) 60%,var(--ink))}
+.codebox{position:relative}
+.copy{position:absolute;top:8px;right:8px;min-height:36px;padding:0 12px;font:600 13px Overpass,sans-serif;background:var(--bg);color:var(--ink);border:0;cursor:pointer}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:18px}
+.steps li{display:grid;grid-template-columns:44px 1fr;gap:14px}
+.steps .n{width:44px;height:44px;border-radius:50%;background:var(--mag);color:#fff;display:grid;place-items:center;font-weight:800}
+.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:18px}
+.plan{background:var(--panel);border:1px solid var(--line);padding:22px;display:flex;flex-direction:column;gap:10px}
+.plan.hot{border:2px solid var(--mag)}
+.price{font-size:34px;font-weight:800;line-height:1;white-space:nowrap}
+.price small{font-size:15px;font-weight:600;color:var(--soft)}
+.plan ul{margin:0;padding-left:18px}
+.plan .meta{color:var(--soft);font-size:14px}
+.pay{background:var(--sea)}
+.card{background:var(--panel);border:1px solid var(--line);padding:22px 24px}
+.kv{display:grid;grid-template-columns:max-content 1fr;gap:6px 16px;margin:12px 0}
+.kv dt{color:var(--soft)}
+.kv dd{margin:0;font-weight:700}
+.blank{display:inline-block;min-width:10em;border-bottom:2px dashed var(--brown);color:var(--brown);font-weight:600}
+details{border-bottom:1px solid var(--line);padding:12px 0}
+summary{cursor:pointer;font-weight:700;min-height:28px}
+footer{background:var(--ink);color:var(--bg)}
+footer a{color:var(--bg)}
+.note{font-size:14px;color:var(--soft)}
+@media(max-width:760px){.fig{min-height:0;display:flex;flex-direction:column-reverse}.fig>svg{position:relative;height:300px}.legend{position:static;width:auto;margin:16px;box-shadow:none}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}nav a.l{font-size:15px}}
+@media(prefers-reduced-motion:no-preference){.token{animation:run 9s linear infinite}}
+@keyframes run{from{offset-distance:0%}to{offset-distance:100%}}
+</style>
+</head>
+<body>
+<nav><div class="wrap">
+  <a class="brand" href="#top">pq<b>-</b>switch</a>
+  <a class="l" href="#how">How it works</a>
+  <a class="l" href="#plans">Plans</a>
+  <a class="l" href="#pay">How to pay</a>
+  <a class="l" href="#faq">FAQ</a>
+</div></nav>
+
+<header class="hero" id="top">
+  <div class="fig" id="mapbox">
+    <svg id="map" role="img" aria-label="Map of the route from RSA to post-quantum: scan, dry run, migrate, serve, with a dashed rollback path back to the start"></svg>
+    <div class="legend">
+      <h1>Move off RSA before quantum computers can read your traffic</h1>
+      <p class="lede">pq-switch finds every RSA key and certificate, writes hybrid post-quantum replacements beside them, and turns on post-quantum TLS on OpenSSL 3.5. Your RSA files are never touched, and one command undoes it all.</p>
+      <div class="btns"><a class="btn p" href="#plans">See plans</a><a class="btn" href="customer/getting-started.html">Read the docs</a></div>
+    </div>
+  </div>
+</header>
+
+<section class="band" id="what"><div class="wrap cols">
+  <div>
+    <h2>Every RSA job gets a NIST-standard replacement</h2>
+    <p>Data recorded today can be decrypted once a large quantum computer exists. NIST finalised the replacements in 2024. pq-switch maps each way you use RSA to the right one, using the implementations built into OpenSSL 3.5, so there is no new crypto code to trust.</p>
+    <p class="note">Hybrid means an attacker must break both the classical and the post-quantum algorithm.</p>
+  </div>
+  <div class="scroll"><table class="map-tbl">
+    <thead><tr><th>RSA use today</th><th>Replacement</th><th>Standard</th></tr></thead>
+    <tbody>
+      <tr><td>TLS key exchange</td><td>Hybrid X25519 + ML-KEM-768</td><td>FIPS 203</td></tr>
+      <tr><td>RSA-OAEP encryption</td><td>Hybrid KEM + AES-256-GCM</td><td>FIPS 203</td></tr>
+      <tr><td>Signatures, TLS certificates</td><td>ML-DSA-65</td><td>FIPS 204</td></tr>
+      <tr><td>Firmware, root keys</td><td>SLH-DSA-SHA2-128s</td><td>FIPS 205</td></tr>
+    </tbody>
+  </table></div>
+</div></section>
+
+<section class="band" id="how" style="border-top:1px solid var(--line)"><div class="wrap cols">
+  <div>
+    <h2>Four commands, and a way back</h2>
+    <ol class="steps">
+      <li><span class="n">1</span><div><h3>Check</h3>Confirms OpenSSL 3.5+ and lists the post-quantum algorithms it offers.</div></li>
+      <li><span class="n">2</span><div><h3>Scan</h3>Lists RSA private keys, public keys and certificates in a folder.</div></li>
+      <li><span class="n">3</span><div><h3>Migrate</h3>Writes ML-DSA and hybrid KEM keys, new certificate requests, and an OpenSSL config with RSA kept as a fallback. Try it with <code>--dry-run</code> first.</div></li>
+      <li><span class="n">4</span><div><h3>Serve</h3>Turn on hybrid key exchange in nginx or Apache with your current certificate, then add the ML-DSA one.</div></li>
+    </ol>
+    <p><b>Rollback</b> removes everything migrate wrote and nothing else.</p>
+  </div>
+  <div class="codebox">
+<pre id="cmds"><span class="c"># is this OpenSSL ready?</span>
+pqswitch check
+<span class="c"># what uses RSA here?</span>
+pqswitch scan /etc/nginx/ssl
+<span class="c"># see, then switch</span>
+pqswitch migrate /etc/nginx/ssl --dry-run
+pqswitch migrate /etc/nginx/ssl
+<span class="c"># changed your mind?</span>
+pqswitch rollback /etc/nginx/ssl
+
+<span class="c"># or use the keys directly</span>
+pqswitch keygen kem -o kem.key --pub kem.pub
+pqswitch seal -k kem.pub -i secret.txt -o secret.sealed
+pqswitch keygen ml-dsa -o sig.key --pub sig.pub
+pqswitch sign -k sig.key -i release.tgz -o release.sig</pre>
+    <button class="copy" id="copy" type="button">Copy</button>
+    <p class="note">Also a C library: <code>pqs_seal</code>, <code>pqs_open</code>, <code>pqs_sign</code>, <code>pqs_verify</code> replace RSA-OAEP and RSA signature calls. macOS and Linux.</p>
+  </div>
+</div></section>
+
+<section class="band" id="plans" style="border-top:1px solid var(--line)"><div class="wrap">
+  <h2>Plans</h2>
+  <p class="lede">Prices in US dollars. Support hours are Nepal time (UTC+5:45), Sunday to Friday, 10:00 to 18:00.</p>
+  <div class="plans">
+    <div class="plan"><h3>Community</h3><div class="price">$0</div><ul><li>GitHub Issues</li><li>Best-effort answers</li><li>Fixes in the next release</li></ul></div>
+    <div class="plan hot"><h3>Standard</h3><div class="price">$49 <small>/ month</small></div><ul><li>Email and Issues</li><li>First reply in 2 business days</li><li>Setup and usage questions</li><li>Early security notices</li></ul></div>
+    <div class="plan"><h3>Priority</h3><div class="price">$199 <small>/ month</small></div><ul><li>First reply in 1 business day</li><li>Up to 4 hours of hands-on help a month</li><li>Video calls, config review</li></ul></div>
+    <div class="plan"><h3>Migration assist</h3><div class="price">$299 <small>one-time</small></div><ul><li>We plan and walk you through switching one environment</li><li>Keys, nginx or Apache, rollback plan</li><li>30 days of Standard after</li></ul></div>
+  </div>
+  <p class="note">Try everything free: check, scan, dry runs, rollback and the key commands. A licence unlocks the real migrate. Yearly Standard and Priority: pay for 10 months, get 12. Full refund within 14 days if no support was used. We guide you while you run the commands; we never log in to your systems.</p>
+</div></section>
+
+<section class="band pay" id="pay"><div class="wrap cols">
+  <div>
+    <h2>How to pay</h2>
+    <ol class="steps">
+      <li><span class="n">1</span><div>Email <b>prateekkokhshrestha@gmail.com</b> with the plan you want and your name or company.</div></li>
+      <li><span class="n">2</span><div>We send an invoice with an invoice number.</div></li>
+      <li><span class="n">3</span><div>Send the invoice total with Xoom to our eSewa wallet in Nepal, then email us the Xoom transaction number.</div></li>
+      <li><span class="n">4</span><div>We confirm within one business day and email your licence file. Install it with <code>pqswitch license install FILE</code> and <code>migrate</code> is unlocked.</div></li>
+    </ol>
+  </div>
+  <div class="card">
+    <h3>Xoom to eSewa</h3>
+    <dl class="kv">
+      <dt>Send to</dt><dd>Nepal</dd>
+      <dt>Delivery</dt><dd>Mobile wallet, eSewa</dd>
+      <dt>Recipient</dt><dd>Name and eSewa ID are on your invoice</dd>
+      <dt>Amount</dt><dd>Invoice total; Xoom's fee is paid by the sender</dd>
+    </dl>
+    <p class="note">Start at <a href="https://www.xoom.com/nepal">xoom.com/nepal</a>. Payments above about $150, or from a company: ask us for bank transfer details.</p>
+  </div>
+</div></section>
+
+<section class="band" id="faq"><div class="wrap cols">
+  <div><h2>Questions</h2><p class="lede">More in the <a href="customer/faq.html">FAQ</a> and <a href="customer/troubleshooting.html">troubleshooting guide</a>. Source and issues on <a href="https://github.com/prateekkokhshrestha44-ui/pqswitch">GitHub</a>.</p></div>
+  <div>
+    <details open><summary>Will this break my existing clients?</summary><p>No. RSA files stay as they are, RSA stays as a fallback, and TLS clients without post-quantum support fall back to X25519 on their own.</p></details>
+    <details><summary>Does it implement its own cryptography?</summary><p>No. Every algorithm comes from OpenSSL 3.5 or later. pq-switch finds where RSA is used and combines OpenSSL's algorithms correctly.</p></details>
+    <details><summary>Can I get a browser-trusted ML-DSA certificate?</summary><p>Not yet; public CAs don't issue them. Hybrid key exchange works today with your RSA certificate. ML-DSA certificates help now for internal services and devices that trust your own CA.</p></details>
+    <details><summary>What about OpenSSL 3.0 to 3.4?</summary><p>They lack the post-quantum algorithms. Upgrade to 3.5, a long-term support release.</p></details>
+    <details><summary>How do I report a security problem?</summary><p>By email, marked SECURITY, never in a public issue. Please don't send private keys.</p></details>
+  </div>
+</div></section>
+
+<footer class="band"><div class="wrap cols">
+  <div><b style="font-size:20px">pq-switch</b><p>Post-quantum switch for OpenSSL 3.5 and later, made in Nepal.</p></div>
+  <div><p>Support and sales: <a href="mailto:prateekkokhshrestha@gmail.com">prateekkokhshrestha@gmail.com</a></p><p class="note" style="color:inherit;opacity:.75">Sunday to Friday, 10:00 to 18:00 Nepal time.</p></div>
+</div></footer>
+
+<script>
+{
+const s=document.getElementById('map');
+const stations=['Check','Scan','Dry run','Migrate','Serve'];
+const draw=()=>{
+  const W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;
+  const narrow=W<760;
+  const x0=narrow?40:Math.max(W*0.46,500),x1=W-50;
+  const yb=H*0.5;
+  let rings='';
+  const cx=x1-(x1-x0)*0.15,cy=H*0.42;
+  for(let i=1;i<=9;i++){const r=i*Math.max(W,H)*0.06;rings+=`<ellipse cx="${cx}" cy="${cy}" rx="${r*1.3}" ry="${r*0.8}" fill="none" stroke="var(--brown)" stroke-opacity="${0.5-i*0.04}" stroke-width="${i%3?1:2}"/>`;}
+  const land=`<path d="M${x0-90},${H} C${x0-60},${H*0.6} ${x0+40},${H*0.12} ${(x0+x1)/2},${H*0.1} S${W+40},${H*0.05} ${W+40},${H*0.3} L${W+40},${H} Z" fill="var(--bg)" stroke="var(--brown)" stroke-width="2"/>`;
+  const pts=stations.map((n,i)=>{const t=i/(stations.length-1);return [x0+(x1-x0)*t, yb+Math.sin(t*Math.PI*1.6)*H*0.16];});
+  let d=`M${pts[0][0]},${pts[0][1]}`;
+  for(let i=1;i<pts.length;i++){const [ax,ay]=pts[i-1],[bx,by]=pts[i];const mx=(ax+bx)/2;d+=` C${mx},${ay} ${mx},${by} ${bx},${by}`;}
+  const back=`M${pts[pts.length-1][0]},${pts[pts.length-1][1]} Q${(x0+x1)/2},${H-24} ${pts[0][0]},${pts[0][1]}`;
+  const marks=pts.map(([x,y],i)=>{const up=i%2===0;return `<circle cx="${x}" cy="${y}" r="13" fill="var(--bg)" stroke="var(--ink)" stroke-width="3"/><circle cx="${x}" cy="${y}" r="5" fill="var(--mag)"/><text x="${x}" y="${up?y-24:y+36}" text-anchor="middle" font-size="${narrow?13:15}" font-weight="800" fill="var(--ink)">${stations[i]}</text>`;}).join('');
+  const lbl=(x,y,t,a)=>`<text x="${x}" y="${y}" text-anchor="${a}" font-size="14" font-weight="600" fill="var(--brown)">${t}</text>`;
+  s.innerHTML=rings+land+
+   `<path d="${back}" fill="none" stroke="var(--ink)" stroke-width="2" stroke-dasharray="6 6" opacity=".6"/>`+
+   `<path id="route" d="${d}" fill="none" stroke="var(--mag)" stroke-width="7" stroke-linecap="round"/>`+
+   marks+
+   lbl(pts[0][0]+(narrow?-24:0),pts[0][1]+(narrow?-46:64),'RSA today',narrow?'start':'middle')+
+   lbl(pts[pts.length-1][0],pts[pts.length-1][1]-48,'Post-quantum','end')+
+   lbl((x0+x1)/2,H-10,'rollback',"middle")+
+   `<circle class="token" r="7" fill="var(--ink)" style="offset-path:path('${d}')"/>`;
+};
+const ro=new ResizeObserver(draw);ro.observe(s);draw();
+const btn=document.getElementById('copy');
+btn.addEventListener('click',async()=>{
+  const txt=document.getElementById('cmds').textContent.split('\n').filter(l=>l&&!l.startsWith('#')).join('\n');
+  try{await navigator.clipboard.writeText(txt);btn.textContent='Copied';}catch(e){btn.textContent='Select and copy';}
+  setTimeout(()=>btn.textContent='Copy',1800);
+});
+}
+</script>
+</body>
+</html>

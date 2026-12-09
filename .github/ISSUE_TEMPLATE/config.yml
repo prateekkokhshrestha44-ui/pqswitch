@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security vulnerability
+    url: https://github.com/prateekkokhshrestha44-ui/pqswitch/blob/main/SECURITY.md
+    about: Report privately by email. Do not open a public issue.
+  - name: Paid support, billing and payments
+    url: https://github.com/prateekkokhshrestha44-ui/pqswitch/blob/main/docs/customer/support.md
+    about: Plans, how to pay, and the support email.
