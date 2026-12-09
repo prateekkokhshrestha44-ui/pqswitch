@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your RSA keys have an expiry date · pq-switch</title>
+<meta name="description" content="NIST plans to retire RSA-2048 after 2030. How a small team can move its keys and TLS to post-quantum algorithms on OpenSSL 3.5 in an afternoon, with a way back.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&family=Overpass+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbfbf2,#0d1c24);--ink:light-dark(#13242e,#e6efe9);--soft:light-dark(#4a5a62,#a9bcc2);--mag:light-dark(#d6127e,#ff4fa8);--line:light-dark(#d9d6c4,#24414e)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.65 Overpass,system-ui,sans-serif}
+a{color:var(--mag)}
+nav{border-bottom:1px solid var(--line)}
+nav div{max-width:720px;margin:0 auto;padding:14px 20px;display:flex;gap:20px;align-items:center}
+.brand{font-weight:800;font-size:20px;color:var(--ink);text-decoration:none;margin-right:auto}
+.brand b{color:var(--mag)}
+nav a.l{color:var(--ink);font-weight:600;text-decoration:none}
+article{max-width:720px;margin:0 auto;padding:40px 20px 64px}
+h1{font-size:clamp(30px,5vw,44px);line-height:1.1;letter-spacing:-.02em;margin:0 0 10px;text-wrap:balance}
+h2{font-size:24px;margin:36px 0 8px}
+.meta{color:var(--soft);font-size:15px;margin:0 0 28px}
+code{font:15px "Overpass Mono",monospace;background:color-mix(in srgb,var(--ink) 8%,transparent);padding:1px 5px}
+li{margin-bottom:8px}
+.cta{border-left:4px solid var(--mag);padding:6px 0 6px 18px;margin-top:36px}
+footer{border-top:1px solid var(--line);color:var(--soft);font-size:15px}
+footer div{max-width:720px;margin:0 auto;padding:20px}
+</style>
+</head>
+<body>
+<nav><div><a class="brand" href="../index.html">pq<b>-</b>switch</a><a class="l" href="../index.html#plans">Plans</a><a class="l" href="../customer/getting-started.html">Docs</a></div></nav>
+<article>
+<h1>Your RSA keys have an expiry date. Here is how to get ahead of it in an afternoon.</h1>
+<p class="meta">Prateek Kokh Shrestha · 9 December 2026</p>
+
+<p>If your company runs a website, an API or a VPN, it almost certainly depends on RSA. RSA keys sign your certificates and protect the keys that encrypt your traffic. For thirty years that has been fine.</p>
+<p>It will not stay fine. A large enough quantum computer can break RSA, and nobody needs to wait for one to start the damage: traffic recorded today can be stored and decrypted later. That is why NIST has proposed deprecating RSA-2048 after 2030 and disallowing it after 2035 (<a href="https://csrc.nist.gov/pubs/ir/8547/ipd">NIST IR 8547</a>). Five years is not long when a migration touches every server, certificate and partner integration.</p>
+
+<h2>The new algorithms are ready</h2>
+<p>NIST published its first post-quantum standards in 2024: ML-KEM for key exchange, ML-DSA for signatures and SLH-DSA for long-lived signatures. OpenSSL 3.5 includes all three. Browsers and CDNs already use hybrid key exchange, classical X25519 combined with ML-KEM, for a large share of web traffic.</p>
+
+<h2>The hard part is the boring part</h2>
+<p>What stops most small teams is not cryptography. It is finding every RSA key on every machine, generating the right replacements, getting new certificate requests to the CA, changing server configs, and having a way back if something breaks. Nobody wants to be the person who took down the payment API on a Friday.</p>
+
+<h2>What pq-switch does</h2>
+<p>pq-switch is a small command-line tool and C library built on OpenSSL 3.5:</p>
+<ol>
+<li><code>pqswitch check</code> tells you whether your OpenSSL can do post-quantum at all.</li>
+<li><code>pqswitch scan /etc/myapp</code> lists every RSA private key, public key and certificate it finds.</li>
+<li><code>pqswitch migrate --dry-run</code> shows what it would create, without writing anything.</li>
+<li><code>pqswitch migrate</code> writes the replacements next to the originals: an ML-DSA signing key and a hybrid ML-KEM + X25519 key pair for each RSA key, a certificate request with the same subject for each certificate, and an OpenSSL config that turns on hybrid TLS with RSA kept as a fallback.</li>
+<li><code>pqswitch rollback</code> removes everything migrate wrote.</li>
+</ol>
+<p>Your RSA files are never changed or deleted, and new files never overwrite existing ones. Old clients keep working on RSA while new clients get post-quantum protection.</p>
+
+<h2>A sensible order of work</h2>
+<ul>
+<li>Turn on hybrid key exchange first. It protects traffic against "record now, decrypt later" and is invisible to users.</li>
+<li>Move signing keys and certificates second, once your CA supports ML-DSA. Keep RSA certificates as a fallback for a while.</li>
+<li>Use SLH-DSA for things that must stay valid for decades, such as firmware signing.</li>
+</ul>
+
+<div class="cta">
+<h2 style="margin-top:0">Try it, or get help</h2>
+<p>The scanner and library are free; start with a scan on a staging server to see how much RSA you really have. The <a href="../customer/getting-started.html">getting started guide</a> takes about ten minutes.</p>
+<p>If you would rather not do the migration alone, the one-time <a href="../index.html#plans">Migration assist</a> walks your team through switching one environment, with a rollback plan. Questions: <a href="mailto:prateekkokhshrestha@gmail.com">prateekkokhshrestha@gmail.com</a>.</p>
+</div>
+</article>
+<footer><div>pq-switch · source on <a href="https://github.com/prateekkokhshrestha44-ui/pqswitch">GitHub</a></div></footer>
+</body>
+</html>
